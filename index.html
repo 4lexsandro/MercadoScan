@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>MercadoScan - App de Compras</title>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            height: 100vh;
+            padding: 12px;
+            position: relative;
+            background: linear-gradient(-45deg, #0a0f1e, #0f172a, #1a2a3a, #0f172a);
+            background-size: 400% 400%;
+            animation: gradientFlow 15s ease infinite;
+            color: #e2e8f0;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 30%, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.6) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            height: 100%;
+        }
+
+        /* Header Mobile */
+        .app-header {
+            background: rgba(15, 25, 45, 0.75);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .budget-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .budget-area {
+            flex: 2;
+            min-width: 180px;
+        }
+
+        .budget-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            color: #94a3f8;
+            margin-bottom: 6px;
+        }
+
+        .budget-input-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .budget-input-field {
+            flex: 1;
+            background: #0a0f1e;
+            border: 1.5px solid #facc15;
+            border-radius: 18px;
+            padding: 10px 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #facc15;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        .btn-small {
+            background: linear-gradient(105deg, #facc15, #eab308);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 18px;
+            font-weight: 700;
+            color: #0f172a;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .btn-small:active {
+            transform: scale(0.96);
+        }
+
+        /* Card de Saldo Restante */
+        .remaining-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 18px;
+            padding: 10px 16px;
+            min-width: 130px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .remaining-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            color: #94a3f8;
+            letter-spacing: 1px;
+        }
+
+        .remaining-value {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #4ade80;
+        }
+
+        .remaining-value.danger {
+            color: #ef4444;
+        }
+
+        .title-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .app-title h1 {
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #fff, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stats-badge {
+            background: rgba(0,0,0,0.4);
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(18, 25, 45, 0.75);
+            backdrop-filter: blur(16px);
+            border-radius: 22px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 3px solid #3b82f6;
+            padding-left: 10px;
+        }
+
+        /* Botão da câmera */
+        .camera-button {
+            background: rgba(10, 15, 27, 0.8);
+            border: 1.5px solid rgba(255,255,255,0.15);
+            border-radius: 18px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 12px;
+        }
+
+        .camera-button:active {
+            transform: scale(0.98);
+            background: rgba(37, 99, 235, 0.3);
+            border-color: #3b82f6;
+        }
+
+        .camera-button-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .camera-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .camera-text {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .camera-sub {
+            font-size: 0.7rem;
+            opacity: 0.6;
+        }
+
+        .arrow-icon {
+            color: #94a3f8;
+            font-size: 1.2rem;
+        }
+
+        /* Modal do scanner */
+        .scanner-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 10000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .scanner-modal.active {
+            display: flex;
+        }
+
+        .scanner-container {
+            background: #000;
+            border-radius: 32px;
+            overflow: hidden;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        #scannerReader {
+            width: 100%;
+            min-height: 400px;
+        }
+
+        .close-scanner {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 40px;
+            cursor: pointer;
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-scanner:active {
+            background: rgba(255,0,0,0.6);
+        }
+
+        .scanner-header {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: white;
+            background: rgba(0,0,0,0.5);
+            padding: 8px;
+            font-size: 0.8rem;
+            z-index: 10001;
+        }
+
+        /* Campos */
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #94a3f8;
+            margin-bottom: 5px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(10, 15, 27, 0.8);
+            border: 1.5px solid rgba(255,255,255,0.15);
+            border-radius: 16px;
+            font-size: 0.95rem;
+            color: #f1f5f9;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(105deg, #2563eb, #1e40af);
+            border: none;
+            border-radius: 22px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 6px;
+            transition: transform 0.1s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: rgba(100, 116, 139, 0.6);
+            margin-top: 8px;
+        }
+
+        .cart-list {
+            max-height: 350px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+
+        .cart-item {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid #3b82f6;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .item-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            flex: 1;
+        }
+
+        .btn-remove {
+            background: #dc2626;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 30px;
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .item-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.75rem;
+            margin: 6px 0;
+        }
+
+        .price-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .price-up {
+            background: rgba(220, 38, 38, 0.2);
+            color: #f87171;
+            border: 1px solid #ef444480;
+        }
+
+        .price-down {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            border: 1px solid #22c55e80;
+        }
+
+        .total-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 2px dashed rgba(255,255,255,0.2);
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .total-value {
+            background: linear-gradient(145deg, #facc15, #eab308);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.5rem;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 30px 20px;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        .alert-bar {
+            margin-top: 6px;
+            font-size: 0.7rem;
+            padding: 6px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .cart-list::-webkit-scrollbar {
+            width: 3px;
+        }
+        .cart-list::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+        .cart-list::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 8px; }
+            .budget-row { flex-direction: column; }
+            .remaining-card { width: 100%; }
+            .budget-input-group { flex-direction: column; }
+            .btn-small { width: 100%; }
+            .cart-list { max-height: 280px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Header com Orçamento e Saldo Restante lado a lado -->
+    <div class="app-header">
+        <div class="budget-row">
+            <div class="budget-area">
+                <div class="budget-label"><i class="fas fa-wallet"></i> MEU ORÇAMENTO</div>
+                <div class="budget-input-group">
+                    <input type="text" id="budgetInput" class="budget-input-field" placeholder="R$ 0,00" value="1.000,00">
+                    <button class="btn-small" id="applyBudgetBtn"><i class="fas fa-check"></i> Definir</button>
+                </div>
+            </div>
+            <div class="remaining-card">
+                <div class="remaining-label"><i class="fas fa-chart-line"></i> SALDO RESTANTE</div>
+                <div class="remaining-value" id="remainingAmount">R$ 1.000,00</div>
+            </div>
+        </div>
+        <div id="budgetAlert" class="alert-bar"></div>
+        <div class="title-stats">
+            <div class="app-title">
+                <h1><i class="fas fa-cart-shopping"></i> MercadoScan</h1>
+            </div>
+            <div class="stats-badge">
+                <i class="fas fa-history"></i> <span id="productCount">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botão da Câmera -->
+    <div class="card">
+        <h2><i class="fas fa-camera"></i> Escanear Produto</h2>
+        <div class="camera-button" id="openScannerBtn">
+            <div class="camera-button-left">
+                <div class="camera-icon">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <div>
+                    <div class="camera-text">Clique para escanear</div>
+                    <div class="camera-sub">Código de barras do produto</div>
+                </div>
+            </div>
+            <div class="arrow-icon">
+                <i class="fas fa-chevron-right"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulário -->
+    <div class="card">
+        <h2><i class="fas fa-edit"></i> Dados do Produto</h2>
+        <div class="input-group">
+            <div class="input-label"><i class="fas fa-barcode"></i> Código EAN</div>
+            <input type="text" id="eanInput" class="input-field" placeholder="Escaneie ou digite o código" inputmode="numeric">
+        </div>
+        <div class="input-group">
+            <div class="input-label"><i class="fas fa-tag"></i> Nome do Produto</div>
+            <input type="text" id="nomeInput" class="input-field" placeholder="Ex: Arroz Integral 1kg" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <div class="input-label"><i class="fas fa-dollar-sign"></i> Valor Unitário (R$)</div>
+            <input type="text" id="valorInput" class="input-field" placeholder="0,00" value="">
+        </div>
+        <div class="input-group">
+            <div class="input-label"><i class="fas fa-boxes"></i> Quantidade</div>
+            <input type="number" id="qtdInput" class="input-field" value="1" step="1" inputmode="numeric">
+        </div>
+        <button class="btn-primary" id="addProductBtn"><i class="fas fa-plus-circle"></i> Adicionar à Lista</button>
+    </div>
+
+    <!-- Lista de Compras -->
+    <div class="card">
+        <h2><i class="fas fa-list"></i> Minha Lista</h2>
+        <div id="cartList" class="cart-list"></div>
+        <div class="total-area">
+            <span><i class="fas fa-calculator"></i> TOTAL DA COMPRA</span>
+            <span class="total-value">R$ <span id="cartTotal">0,00</span></span>
+        </div>
+        <button class="btn-primary btn-secondary" id="checkoutBtn"><i class="fas fa-check-double"></i> Finalizar Compra</button>
+        <button class="btn-primary btn-secondary" id="clearCartBtn" style="background: rgba(100, 116, 139, 0.4); margin-top: 6px;"><i class="fas fa-trash-alt"></i> Limpar Carrinho</button>
+    </div>
+</div>
+
+<!-- Modal do Scanner -->
+<div id="scannerModal" class="scanner-modal">
+    <div class="scanner-container">
+        <button class="close-scanner" id="closeScannerBtn"><i class="fas fa-times"></i></button>
+        <div class="scanner-header">
+            <i class="fas fa-camera"></i> Aponte para o código de barras
+        </div>
+        <div id="scannerReader"></div>
+    </div>
+</div>
+
+<script>
+    // ========== FUNÇÕES DE FORMATAÇÃO PT-BR ==========
+    function formatMoneyBR(value) {
+        // Converte número para formato brasileiro (1.000,00)
+        return value.toLocaleString('pt-BR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function parseMoneyBR(valueStr) {
+        // Converte string brasileira "1.000,00" para número
+        if (!valueStr) return 0;
+        let cleaned = valueStr.toString().trim();
+        cleaned = cleaned.replace(/\./g, ''); // remove pontos dos milhares
+        cleaned = cleaned.replace(',', '.');   // substitui vírgula decimal por ponto
+        let num = parseFloat(cleaned);
+        return isNaN(num) ? 0 : num;
+    }
+
+    function formatInputMoney(value) {
+        // Formata enquanto digita (apenas números e vírgula)
+        let v = value.replace(/\D/g, ''); // remove tudo que não é dígito
+        if (v.length === 0) return '';
+        v = (parseInt(v) / 100).toFixed(2);
+        v = v.replace('.', ',');
+        v = v.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return 'R$ ' + v;
+    }
+
+    // ========== APP STATE ==========
+    let budget = 1000.00;
+    let cartItems = [];
+    let productHistory = [];
+    let html5QrCode = null;
+    let scannerActive = false;
+
+    // Elementos DOM
+    const budgetInputEl = document.getElementById('budgetInput');
+    const applyBudgetBtn = document.getElementById('applyBudgetBtn');
+    const remainingAmountSpan = document.getElementById('remainingAmount');
+    const budgetAlert = document.getElementById('budgetAlert');
+    const productCountSpan = document.getElementById('productCount');
+    const cartTotalSpan = document.getElementById('cartTotal');
+    const cartListDiv = document.getElementById('cartList');
+    const eanInput = document.getElementById('eanInput');
+    const nomeInput = document.getElementById('nomeInput');
+    const valorInput = document.getElementById('valorInput');
+    const qtdInput = document.getElementById('qtdInput');
+    const addProductBtn = document.getElementById('addProductBtn');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const clearCartBtn = document.getElementById('clearCartBtn');
+    const openScannerBtn = document.getElementById('openScannerBtn');
+    const scannerModal = document.getElementById('scannerModal');
+    const closeScannerBtn = document.getElementById('closeScannerBtn');
+
+    // ========== PERSISTÊNCIA ==========
+    function loadHistory() {
+        const stored = localStorage.getItem('mercadoscan_mobile_history');
+        productHistory = stored ? JSON.parse(stored) : [];
+        updateStatsCounter();
+    }
+
+    function saveHistory() {
+        localStorage.setItem('mercadoscan_mobile_history', JSON.stringify(productHistory));
+        updateStatsCounter();
+    }
+
+    function updateStatsCounter() {
+        productCountSpan.innerText = productHistory.length;
+    }
+
+    function loadCart() {
+        const saved = sessionStorage.getItem('mercadoscan_mobile_cart');
+        if (saved) {
+            try {
+                cartItems = JSON.parse(saved);
+                renderCart();
+                updateBudgetUI();
+            } catch(e) { cartItems = []; }
+        } else {
+            cartItems = [];
+            renderCart();
+        }
+    }
+
+    function saveCart() {
+        sessionStorage.setItem('mercadoscan_mobile_cart', JSON.stringify(cartItems));
+    }
+
+    function loadBudget() {
+        const saved = localStorage.getItem('mercadoscan_mobile_budget');
+        if (saved && !isNaN(parseFloat(saved))) {
+            budget = parseFloat(saved);
+            budgetInputEl.value = formatMoneyBR(budget);
+        } else {
+            budget = 1000.00;
+            budgetInputEl.value = "1.000,00";
+        }
+        updateBudgetUI();
+    }
+
+    function saveBudget() {
+        localStorage.setItem('mercadoscan_mobile_budget', budget.toString());
+    }
+
+    function getCartTotal() {
+        return cartItems.reduce((sum, item) => sum + item.subtotal, 0);
+    }
+
+    function updateBudgetUI() {
+        const total = getCartTotal();
+        const remaining = budget - total;
+        cartTotalSpan.innerText = formatMoneyBR(total);
+        remainingAmountSpan.innerText = `R$ ${formatMoneyBR(remaining)}`;
+
+        if (remaining < 0) {
+            remainingAmountSpan.classList.add('danger');
+            budgetAlert.innerHTML = `<i class="fas fa-exclamation-triangle"></i> EXCEDEU O ORÇAMENTO em R$ ${formatMoneyBR(Math.abs(remaining))}`;
+            budgetAlert.style.background = "rgba(239,68,68,0.2)";
+            budgetAlert.style.color = "#f87171";
+        } else if (remaining < 50) {
+            remainingAmountSpan.classList.add('danger');
+            budgetAlert.innerHTML = `<i class="fas fa-hourglass-half"></i> Cuidado! Restam apenas R$ ${formatMoneyBR(remaining)} do orçamento`;
+            budgetAlert.style.background = "rgba(249,115,22,0.2)";
+            budgetAlert.style.color = "#fb923c";
+        } else {
+            remainingAmountSpan.classList.remove('danger');
+            budgetAlert.innerHTML = ``;
+            budgetAlert.style.background = "transparent";
+        }
+    }
+
+    function setBudget() {
+        let rawValue = budgetInputEl.value.replace('R$', '').trim();
+        let newBudget = parseMoneyBR(rawValue);
+        if (isNaN(newBudget) || newBudget < 0) {
+            showToast("Digite um valor válido", "error");
+            return;
+        }
+        budget = newBudget;
+        budgetInputEl.value = formatMoneyBR(budget);
+        saveBudget();
+        updateBudgetUI();
+        showToast(`Orçamento atualizado: R$ ${formatMoneyBR(budget)}`, "success");
+        
+        const total = getCartTotal();
+        if (total > budget) {
+            showToast(`Atenção! Sua compra atual excede o novo orçamento`, "warning");
+        }
+    }
+
+    // Formatação do campo de valor enquanto digita
+    valorInput.addEventListener('input', function(e) {
+        let value = this.value.replace(/[^\d,]/g, '');
+        if (value) {
+            let num = parseMoneyBR(value);
+            if (!isNaN(num)) {
+                this.value = formatMoneyBR(num);
+            }
+        }
+    });
+
+    valorInput.addEventListener('blur', function() {
+        if (this.value === '' || this.value === 'R$') {
+            this.value = '';
+        } else {
+            let num = parseMoneyBR(this.value);
+            if (!isNaN(num) && num > 0) {
+                this.value = formatMoneyBR(num);
+            }
+        }
+    });
+
+    budgetInputEl.addEventListener('blur', function() {
+        let num = parseMoneyBR(this.value);
+        if (!isNaN(num) && num > 0) {
+            this.value = formatMoneyBR(num);
+        } else if (this.value === '' || this.value === 'R$') {
+            this.value = formatMoneyBR(budget);
+        }
+    });
+
+    // ========== HISTÓRICO ==========
+    function findProductInHistory(ean) {
+        return productHistory.find(p => p.ean === ean);
+    }
+
+    function updateHistory(ean, nome, valor) {
+        const existing = findProductInHistory(ean);
+        if (existing) {
+            existing.nome = nome;
+            existing.valor = valor;
+            existing.lastSeen = new Date().toISOString();
+        } else {
+            productHistory.push({ ean, nome, valor, firstSeen: new Date().toISOString() });
+        }
+        saveHistory();
+    }
+
+    function getPriceComparisonHTML(previousPrice, currentPrice) {
+        if (!previousPrice) return '<span class="price-badge" style="background:#33415580;"><i class="fas fa-plus-circle"></i> Primeira compra</span>';
+        
+        const diff = ((currentPrice - previousPrice) / previousPrice) * 100;
+        if (currentPrice > previousPrice) {
+            return `<span class="price-badge price-up"><i class="fas fa-arrow-up"></i> Aumento de ${diff.toFixed(1)}%</span>`;
+        } else if (currentPrice < previousPrice) {
+            return `<span class="price-badge price-down"><i class="fas fa-arrow-down"></i> Queda de ${Math.abs(diff).toFixed(1)}%</span>`;
+        }
+        return `<span class="price-badge" style="background:#33415580;"><i class="fas fa-minus"></i> Preço estável</span>`;
+    }
+
+    // ========== ADICIONAR PRODUTO ==========
+    function adicionarProduto() {
+        let ean = eanInput.value.trim();
+        const nome = nomeInput.value.trim();
+        let valor = parseMoneyBR(valorInput.value);
+        let quantidade = parseInt(qtdInput.value);
+
+        if (!ean) { showToast("Digite ou escaneie o código EAN", "error"); return; }
+        if (!nome) { showToast("Digite o nome do produto", "error"); return; }
+        if (isNaN(valor) || valor <= 0) { showToast("Digite um valor unitário válido", "error"); return; }
+        if (isNaN(quantidade) || quantidade <= 0) { quantidade = 1; qtdInput.value = "1"; }
+
+        const subtotal = valor * quantidade;
+        const newTotal = getCartTotal() + subtotal;
+
+        if (newTotal > budget) {
+            const exceed = (newTotal - budget).toFixed(2);
+            if (!confirm(`⚠️ Este produto fará você exceder o orçamento em R$ ${formatMoneyBR(parseFloat(exceed))}.\nDeseja adicionar mesmo assim?`)) {
+                showToast("Adição cancelada", "info");
+                return;
+            }
+        }
+
+        const historyProduct = findProductInHistory(ean);
+        const previousPrice = historyProduct ? historyProduct.valor : null;
+        const diffHtml = getPriceComparisonHTML(previousPrice, valor);
+
+        cartItems.push({
+            id: Date.now() + Math.random(),
+            ean, nome, valor, quantidade, subtotal, diffHtml
+        });
+        
+        updateHistory(ean, nome, valor);
+        saveCart();
+        renderCart();
+        updateBudgetUI();
+        
+        let msg = `${nome} adicionado! R$ ${formatMoneyBR(subtotal)}`;
+        if (previousPrice && valor > previousPrice) msg += ` (↑ ${((valor-previousPrice)/previousPrice*100).toFixed(1)}%)`;
+        else if (previousPrice && valor < previousPrice) msg += ` (↓ ${Math.abs((valor-previousPrice)/previousPrice*100).toFixed(1)}%)`;
+        showToast(msg, "success");
+        
+        eanInput.value = '';
+        nomeInput.value = '';
+        valorInput.value = '';
+        qtdInput.value = '1';
+        eanInput.focus();
+    }
+
+    function removerItem(index) {
+        if (index >= 0 && index < cartItems.length) {
+            const removed = cartItems[index];
+            cartItems.splice(index, 1);
+            saveCart();
+            renderCart();
+            updateBudgetUI();
+            showToast(`${removed.nome} removido`, "info");
+        }
+    }
+
+    function renderCart() {
+        if (cartItems.length === 0) {
+            cartListDiv.innerHTML = `<div class="empty-cart"><i class="fas fa-shopping-basket" style="font-size: 1.8rem; margin-bottom: 8px; display: block;"></i>Lista vazia<br><span style="font-size: 0.7rem;">Adicione produtos escaneando ou digitando</span></div>`;
+            return;
+        }
+        
+        let html = '';
+        cartItems.forEach((item, idx) => {
+            html += `
+                <div class="cart-item">
+                    <div class="item-header">
+                        <span class="item-name"><i class="fas fa-box"></i> ${escapeHtml(item.nome)}</span>
+                        <button class="btn-remove" onclick="window.removerItem(${idx})"><i class="fas fa-trash"></i> Remover</button>
+                    </div>
+                    <div class="item-details">
+                        <span><i class="fas fa-barcode"></i> ${escapeHtml(item.ean)}</span>
+                        <span><i class="fas fa-tag"></i> R$ ${formatMoneyBR(item.valor)}</span>
+                        <span><i class="fas fa-cubes"></i> ${item.quantidade}x</span>
+                        <span><strong>Sub: R$ ${formatMoneyBR(item.subtotal)}</strong></span>
+                    </div>
+                    ${item.diffHtml}
+                </div>
+            `;
+        });
+        cartListDiv.innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    window.removerItem = removerItem;
+
+    function finalizarCompra() {
+        if (cartItems.length === 0) { showToast("Nenhum produto na lista", "error"); return; }
+        const total = getCartTotal();
+        const remaining = budget - total;
+        let msg = `Compra finalizada! Total: R$ ${formatMoneyBR(total)}\n`;
+        if (remaining >= 0) msg += `Restante: R$ ${formatMoneyBR(remaining)}`;
+        else msg += `Orçamento excedido: R$ ${formatMoneyBR(Math.abs(remaining))}`;
+        
+        if (confirm(`${msg}\n\nDeseja limpar a lista de compras?`)) {
+            cartItems = [];
+            saveCart();
+            renderCart();
+            updateBudgetUI();
+            showToast("Compra finalizada! Lista limpa.", "success");
+        }
+    }
+
+    function limparCarrinho() {
+        if (cartItems.length === 0) { showToast("Carrinho já está vazio", "info"); return; }
+        if (confirm("Limpar toda a lista de compras?")) {
+            cartItems = [];
+            saveCart();
+            renderCart();
+            updateBudgetUI();
+            showToast("Carrinho limpo", "success");
+        }
+    }
+
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.style.position = 'fixed';
+        toast.style.bottom = '20px';
+        toast.style.left = '16px';
+        toast.style.right = '16px';
+        toast.style.maxWidth = '400px';
+        toast.style.margin = '0 auto';
+        toast.style.backgroundColor = type === 'error' ? '#dc2626dd' : (type === 'warning' ? '#f97316dd' : '#16a34add');
+        toast.style.backdropFilter = 'blur(10px)';
+        toast.style.color = 'white';
+        toast.style.padding = '12px 16px';
+        toast.style.borderRadius = '50px';
+        toast.style.fontSize = '0.8rem';
+        toast.style.fontWeight = '500';
+        toast.style.zIndex = '10001';
+        toast.style.textAlign = 'center';
+        toast.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+        toast.innerHTML = `<i class="fas ${type === 'error' ? 'fa-exclamation-circle' : (type === 'warning' ? 'fa-exclamation-triangle' : 'fa-check-circle')}"></i> ${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 2500);
+    }
+
+    // ========== SCANNER COM ABERTURA/FECHAMENTO ==========
+    async function iniciarScannerModal() {
+        if (scannerActive) return;
+        
+        const readerElement = document.getElementById("scannerReader");
+        if (!readerElement) return;
+        
+        readerElement.innerHTML = '';
+        html5QrCode = new Html5Qrcode("scannerReader");
+        
+        try {
+            const devices = await Html5Qrcode.getCameras();
+            if (devices && devices.length > 0) {
+                let cameraId = devices[0].id;
+                const backCam = devices.find(d => 
+                    d.label.toLowerCase().includes('back') || 
+                    d.label.toLowerCase().includes('traseira') ||
+                    d.label.toLowerCase().includes('environment')
+                );
+                if (backCam) cameraId = backCam.id;
+                
+                await html5QrCode.start(cameraId, { fps: 10, qrbox: { width: 280, height: 280 } },
+                    (decodedText) => {
+                        eanInput.value = decodedText;
+                        
+                        const found = findProductInHistory(decodedText);
+                        if (found) {
+                            nomeInput.value = found.nome;
+                            valorInput.placeholder = `Último: R$ ${formatMoneyBR(found.valor)}`;
+                            valorInput.focus();
+                            showToast(`Produto encontrado: ${found.nome}`, "success");
+                        } else {
+                            nomeInput.value = "";
+                            valorInput.placeholder = "Digite o valor";
+                            showToast(`Código escaneado! Preencha os dados`, "info");
+                        }
+                        
+                        if (navigator.vibrate) navigator.vibrate(50);
+                        fecharScanner();
+                    },
+                    (err) => {}
+                );
+                scannerActive = true;
+            } else {
+                showToast("Câmera não encontrada", "error");
+                fecharScanner();
+            }
+        } catch (err) {
+            console.warn(err);
+            showToast("Erro ao acessar câmera", "error");
+            fecharScanner();
+        }
+    }
+
+    function fecharScanner() {
+        if (html5QrCode && scannerActive) {
+            html5QrCode.stop().then(() => {
+                scannerActive = false;
+                html5QrCode = null;
+            }).catch(() => {});
+        }
+        scannerModal.classList.remove('active');
+        scannerActive = false;
+    }
+
+    function abrirScanner() {
+        scannerModal.classList.add('active');
+        setTimeout(() => {
+            iniciarScannerModal();
+        }, 100);
+    }
+
+    // ========== EVENTOS ==========
+    openScannerBtn.addEventListener('click', abrirScanner);
+    closeScannerBtn.addEventListener('click', fecharScanner);
+    applyBudgetBtn.addEventListener('click', setBudget);
+    addProductBtn.addEventListener('click', adicionarProduto);
+    checkoutBtn.addEventListener('click', finalizarCompra);
+    clearCartBtn.addEventListener('click', limparCarrinho);
+    
+    scannerModal.addEventListener('click', (e) => {
+        if (e.target === scannerModal) fecharScanner();
+    });
+    
+    [eanInput, nomeInput, qtdInput].forEach(input => {
+        input.addEventListener('keypress', (e) => { if (e.key === 'Enter') adicionarProduto(); });
+    });
+
+    // ========== INICIALIZAÇÃO ==========
+    function init() {
+        loadHistory();
+        loadBudget();
+        loadCart();
+        updateBudgetUI();
+    }
+    
+    init();
+</script>
+</body>
+</html>
